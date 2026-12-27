@@ -2,6 +2,18 @@
 
 An educational digital monitoring simulator using two DMC8 microcomputers, DEEDS, and DMC8 Assembly language.
 
+## Run the Task 3 integration test
+
+Open [LinkTest.pbs](tests/deeds/LinkTest.pbs) in Deeds-DcS 3.30.412 and press
+**F9**. If needed, enable clock animation with **Ctrl+K**. Both DMC8 programs
+are embedded. Switch on Warning alone to see Status 1 and Events 1. This
+standalone circuit uses fallback modules while the team prepares the final design.
+
+- [Demo, flowcharts and how to replace a fallback](docs/task3.md)
+- [Port map and assembly interfaces](docs/interfaces.md)
+- [Test results and screenshots](docs/task3-results.md)
+- [CPU 1 project](hardware/CPU1.mc8) and [CPU 2 project](hardware/CPU2.mc8)
+
 ## 1. Project Overview
 
 This university project demonstrates digital input processing, interprocessor communication, status monitoring, and user interaction through simulated operating scenarios.
@@ -28,8 +40,8 @@ All scenarios are fictional and manually selected. The project is not intended f
 
 ## 4. Development Tools
 
-- DEEDS-DcS
-- DEEDS-DcME
+- Deeds-DcS
+- Deeds-McE
 - DMC8 Assembly Language
 - Git and GitHub
 
@@ -64,6 +76,9 @@ All scenarios are fictional and manually selected. The project is not intended f
 - Document actual testing results.
 
 ## 8. Project Status
+
+This checklist tracks the shared submission. The separate integration test above
+has its own test log.
 
 - [x] Project concept
 - [x] Initial system architecture

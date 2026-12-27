@@ -9,9 +9,10 @@ processor settings when the circuit is available.
 
 Use two **DMC8 Basic** components with DMC8 cores. Both projects use 10 MHz,
 8 KiB ROM (0000h–1FFFh) and 8 KiB RAM (E000h–FFFFh). Each CPU initializes SP to
-FFFFh before calling routines. Provide a clock and hardware reset to both CPUs.
-Keep unused interrupt inputs inactive. Use a common startup reset so the handshake
-starts idle. The operator Reset button is separate from hardware reset.
+FFFFh before calling routines. Use the internal clocks. The link
+test holds the active-low Reset and Int pins high on each processor and starts
+both together. If using a hardware reset generator, reset both processors
+together. Keep the operator Reset button separate from hardware reset.
 
 | Signal | Driver | Destination |
 |---|---|---|
