@@ -17,19 +17,7 @@ RX_STATE    EQU 0E004h
 LAST_KEYS   EQU 0E005h
 
         ORG 0000h
-START:
-        LD SP,0FFFFh
-        XOR A
-        OUT (ACK_OUT),A
-        OUT (LED_OUT),A
-        OUT (STATUS_OUT),A
-        LD (RX_STATE),A
-        LD (LED_STATE),A
-        LD (LAST_KEYS),A
-        LD A,0FFh          ; No sample received yet
-        LD (CURRENT),A
-        LD (PREVIOUS),A
-        CALL RESET_COUNT
+        JP START           ; DMC8 reset vector
 
 MAIN:
         CALL RX_POLL
@@ -85,3 +73,18 @@ RX_RELEASE:
         AND 0F7h
         LD (LED_STATE),A
         RET
+
+START:
+        LD SP,0FFFFh
+        XOR A
+        OUT (ACK_OUT),A
+        OUT (LED_OUT),A
+        OUT (STATUS_OUT),A
+        LD (RX_STATE),A
+        LD (LED_STATE),A
+        LD (LAST_KEYS),A
+        LD A,0FFh          ; No sample received yet
+        LD (CURRENT),A
+        LD (PREVIOUS),A
+        CALL RESET_COUNT
+        JP MAIN

@@ -5,11 +5,7 @@ DATA_OUT    EQU 10h
 REQ_OUT     EQU 11h
 
         ORG 0000h
-START:
-        LD SP,0FFFFh
-        XOR A
-        OUT (REQ_OUT),A
-        OUT (DATA_OUT),A
+        JP START           ; DMC8 reset vector
 
 ; B holds one snapshot while A polls ACK. No data writes during a request.
 TX_NEXT:
@@ -33,4 +29,11 @@ TX_RELEASE:
         IN A,(ACK_IN)
         AND 01h
         JP NZ,TX_RELEASE
+        JP TX_NEXT
+
+START:
+        LD SP,0FFFFh
+        XOR A
+        OUT (REQ_OUT),A
+        OUT (DATA_OUT),A
         JP TX_NEXT
