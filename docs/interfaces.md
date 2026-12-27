@@ -59,7 +59,7 @@ except the result in A where specified. Keep SP balanced. Do not enable interrup
 | Entry | Input and result | May change | Responsibility |
 |---|---|---|---|
 | READ_INPUT | Returns code 0–3 in A | AF | CPU 1 IA only |
-| RX_POLL | Uses RX_STATE, stores CURRENT | AF | CPU 2 IA, IB and OD, LED_STATE bit 3 |
+| RX_POLL | Uses RX_STATE, stores CURRENT | AF, BC | CPU 2 IA, IB and OD, LED_STATE bit 3 |
 | SHOW_STATUS | A = current code | AF | OB and LED_STATE bits 0–2 |
 | COUNT_EVENT | A = current code | AF, BC | PREVIOUS, EVENTS and OC |
 | RESET_COUNT | No arguments | AF | Zero EVENTS and OC, preserve PREVIOUS |
