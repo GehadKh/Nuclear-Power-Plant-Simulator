@@ -56,11 +56,17 @@ def main():
                       help="also replace hardware/CPU1.mc8 and hardware/CPU2.mc8")
     mode.add_argument("--check", action="store_true",
                       help="fail if either checked-in project differs")
+    mode.add_argument("--circuit", type=Path,
+                        help="check for exact copies of both projects embedded in a .pbs")
     args = parser.parse_args()
+    circuit = args.circuit.read_bytes() if args.circuit else None
     BUILD.mkdir(exist_ok=True)
     for cpu in SOURCES:
         source = combined(cpu)
         native = project(source)
+        if circuit is not None and native not in circuit:
+            raise SystemExit(f"{args.circuit} does not embed the current {cpu}.mc8. "
+                             "Reload it in Deeds-DcS and save the circuit.")
         (BUILD / f"{cpu}.asm").write_bytes(source.encode("ascii"))
         (BUILD / f"{cpu}.mc8").write_bytes(native)
         release = ROOT / "hardware" / f"{cpu}.mc8"

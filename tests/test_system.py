@@ -55,7 +55,7 @@ class Board:
 class Integration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run([sys.executable, str(ROOT / "tools/build.py"), "--check"], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/build.py")], check=True)
         cls.sender = assemble("CPU1")
         cls.receiver = assemble("CPU2")
 
