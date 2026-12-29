@@ -1,0 +1,95 @@
+<mxGraphModel dx="1000" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <mxCell id="start" value="Start" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="330" y="40" width="140" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="init" value="INIT:&lt;br&gt;Set REQ (OB / 11H) = 0, ACK (IB / 01H) = 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="240" y="130" width="320" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="main" value="MAIN_LOOP:&lt;br&gt;READ_INPUT from PORT_IA (00H),&lt;br&gt;mask/save in B" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="230" y="230" width="340" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="wait_low_init" value="WAIT_ACK_LOW_INIT:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+      <mxGeometry x="260" y="350" width="280" height="100" as="geometry" />
+    </mxCell>
+    <mxCell id="send" value="SEND_DATA:&lt;br&gt;OUT (PORT_OA / 10H) = B" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="240" y="500" width="320" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="req_high" value="SET_REQ_HIGH:&lt;br&gt;OUT (PORT_OB / 11H) = 01H" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="240" y="610" width="320" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="wait_high" value="WAIT_ACK_HIGH:&lt;br&gt;Is ACK (IB bit 0) == 1?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+      <mxGeometry x="260" y="720" width="280" height="100" as="geometry" />
+    </mxCell>
+    <mxCell id="clear_req" value="CLEAR_REQ:&lt;br&gt;OUT (PORT_OB / 11H) = 00H" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+      <mxGeometry x="240" y="870" width="320" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="wait_low_end" value="WAIT_ACK_LOW_END:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+      <mxGeometry x="260" y="980" width="280" height="100" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="start" target="init">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="init" target="main">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="main" target="wait_low_init">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e4" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_low_init" target="wait_low_init">
+      <mxGeometry x="-0.6" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="180" y="400" />
+          <mxPoint x="180" y="325" />
+          <mxPoint x="400" y="325" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e5" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_low_init" target="send">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="send" target="req_high">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="req_high" target="wait_high">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e8" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_high" target="wait_high">
+      <mxGeometry x="-0.6" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="180" y="770" />
+          <mxPoint x="180" y="695" />
+          <mxPoint x="400" y="695" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e9" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_high" target="clear_req">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="clear_req" target="wait_low_end">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e11" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_low_end" target="wait_low_end">
+      <mxGeometry x="-0.6" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="180" y="1030" />
+          <mxPoint x="180" y="955" />
+          <mxPoint x="400" y="955" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e12" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.95;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wait_low_end" target="main">
+      <mxGeometry x="-0.85" relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="400" y="1120" />
+          <mxPoint x="660" y="1120" />
+          <mxPoint x="660" y="265" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>
