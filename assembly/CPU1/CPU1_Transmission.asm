@@ -35,7 +35,7 @@ START:
             OUT     (PORT_OB), A
 
 MAIN_LOOP:
-            ; 2. Read scenario code (replace with Nikita's READ_INPUT routine)
+            ; Read and decode the three scenario switches.
             CALL    READ_INPUT
             AND     CODE_MASK
             LD      B, A            ; Keep code stable in B
@@ -73,13 +73,60 @@ WAIT_ACK_LOW_2:
             ; 9. Repeat
             JP      MAIN_LOOP
 
-; ----------------------------------------------------------------------------
-; Temporary fallback routine (interface agreed with Nikita):
-; Returns scenario code (0, 1, 2, or 3) in register A.
-; ----------------------------------------------------------------------------
+; ============================================================================
+; READ_INPUT
+; Reads three scenario switches from CPU 1 port IA.
+;
+; Input:
+;   IA bit 0 = Normal
+;   IA bit 1 = Warning
+;   IA bit 2 = Alarm
+;
+; Output:
+;   A = 00H : Normal / all switches OFF
+;   A = 01H : Warning only
+;   A = 02H : Alarm only
+;   A = 03H : Invalid selection
+;
+; Modified registers:
+;   A and flags
+; Preserved registers:
+;   B, C, D, E, H, L
+; ============================================================================
+
 READ_INPUT:
-            IN      A, (PORT_IA)
-            AND     CODE_MASK
-            RET
+    IN      A, (PORT_IA)
+    AND     07H
+
+    ; All switches OFF or Normal only
+    CP      00H
+    JP      Z, INPUT_NORMAL
+
+    CP      01H
+    JP      Z, INPUT_NORMAL
+
+    ; Warning only
+    CP      02H
+    JP      Z, INPUT_WARNING
+
+    ; Alarm only
+    CP      04H
+    JP      Z, INPUT_ALARM
+
+    ; All other combinations are invalid
+    LD      A, 03H
+    RET
+
+INPUT_NORMAL:
+    LD      A, 00H
+    RET
+
+INPUT_WARNING:
+    LD      A, 01H
+    RET
+
+INPUT_ALARM:
+    LD      A, 02H
+    RET
 
 
