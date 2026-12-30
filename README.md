@@ -18,10 +18,6 @@ to clear Events and the white lamp while Warning stays active.
 - [System checks and screenshots](docs/system_testing_T01-T20.md) · [Counter results](docs/individual_counter_test_results.md)
 - [CPU 1 project](hardware/CPU1.mc8) · [CPU 2 project](hardware/CPU2.mc8)
 
-The original [LinkTest.pbs](tests/deeds/LinkTest.pbs) is preserved for
-comparison. It contains the earlier fallback programs. For team testing,
-use **FinalProject.pbs**.
-
 ## 1. Project Overview
 
 This university project demonstrates digital input processing, interprocessor communication, status monitoring, and user interaction through simulated operating scenarios.

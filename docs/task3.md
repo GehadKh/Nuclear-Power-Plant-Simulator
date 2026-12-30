@@ -5,11 +5,9 @@ two DMC8 Basic processors. The project uses three switches, two operator
 buttons, five LEDs and two decoded digits. All inputs represent manually
 selected classroom scenarios.
 
-The wiring comes from the working [LinkTest.pbs](../tests/deeds/LinkTest.pbs)
-and matches the [Task 1 mapping](TASK1_TECHNICAL_NOTE.md). Both processor
-programs were replaced in a separate circuit. The original fixture and
-[its results](task3-results.md) remain available on this branch and at
-`feature/cpu2-integration` (`c78857e`).
+The [Task 1 mapping](TASK1_TECHNICAL_NOTE.md) describes the wiring.
+The circuit embeds [CPU 1](../hardware/CPU1.mc8) on the left and
+[CPU 2](../hardware/CPU2.mc8) on the right.
 
 ## Run the demo
 
@@ -85,7 +83,6 @@ sequenceDiagram
 
 [tools/build.py](../tools/build.py) combines exactly the files in `SOURCES`,
 in the order below for each processor. Each program has one main routine.
-Nothing under `assembly/modules/fallback/` is selected.
 
 | CPU | Task and contributor | Assembly source | Entry points |
 |---|---|---|---|
@@ -99,10 +96,8 @@ Nothing under `assembly/modules/fallback/` is selected.
 The CPU 1 reset vector now jumps to START. It sets SP to FFFFh, clears
 REQ first, then clears DATA. With an old ACK still high, both outputs stay
 zero. The sender calls Nikita's decoder once per transfer and keeps its
-result in B until the bus is ready. Removing the temporary decoder avoids
-two definitions of READ_INPUT. The [standalone Task 2 project](../tests/deeds/Task2_Standalone.mc8)
-is preserved for comparison. CPU 2 and the four standalone modules retain
-their team implementations. Port addresses and signal polarity are unchanged.
+result in B until the bus is ready. Only `input.asm` defines READ_INPUT.
+The two processors use the agreed [ports and signal levels](interfaces.md).
 
 ## Repeat the automated checks
 

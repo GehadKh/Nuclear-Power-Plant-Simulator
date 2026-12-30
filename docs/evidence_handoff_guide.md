@@ -50,5 +50,4 @@ for every frame and T19 for the delay.
 
 Repeat T20 with the same file. Record the tester, date, DEEDS version,
 revision and any differences in the system log. Replace the evidence if
-the circuit or embedded programs change. Keep the original
-[Task 3 results](task3-results.md) with the older LinkTest fixture.
+the circuit or embedded programs change.

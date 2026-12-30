@@ -19,19 +19,17 @@ for the educational two-processor DMC8 simulator.
 The implementation follows the agreed interface and the
 existing CPU2 architecture supplied by Lu Win.
 
-## Files
+## Implementation and evidence
 
-- assembly/modules/buttons.asm
-- tests/deeds/Button_Input_Test.mc8
-- tests/deeds/Task6_CPU2.mc8
-- tests/test_operator_buttons.py
-- images/task6/
+- [Button routine](../assembly/modules/buttons.asm)
+- [Integrated CPU 2 project](../hardware/CPU2.mc8)
+- [Operator button tests](../tests/test_operator_buttons.py)
+- [Individual debugger screenshots](../images/task6/)
 
-## Manual DEEDS Test Results
+## Individual DEEDS test results
 
-Test date: 2026-12-30
-Environment: Deeds-McE, DMC8 Debugger
-Project: Task6_CPU2.mc8
+These checks were recorded on 2026-12-30 in the Deeds-McE debugger
+using the original Task 6 test project at commit `94d377b`.
 All port values below are hexadecimal.
 
 | ID | Test | Observed result | Status |
@@ -52,7 +50,6 @@ Manual test summary: 11/11 passed.
 
 ## Final integration
 
-The 11 manual checks above belong to the original Task 6 debugger project.
 The final [CPU 2 project](../hardware/CPU2.mc8) uses the team receiver,
 status, counter and button modules together.
 
