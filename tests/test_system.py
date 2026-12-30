@@ -133,6 +133,15 @@ STATUS_OUT EQU 11h
             self.assertEqual(self.rx.outputs[STATUS], min(byte, 3))
             self.assertEqual(self.rx.outputs[LEDS], (1, 2, 4, 0)[min(byte, 3)])
 
+    def test_rapid_status_changes(self):
+        # Task 4 sequence, with one complete handshake per selection.
+        for code, led, count in [(0, 1, 0), (2, 4, 1), (1, 2, 2), (3, 0, 2), (0, 1, 2)]:
+            self.sample(code)
+            self.assertEqual(self.rx.outputs, {LEDS: led, STATUS: code, COUNT: count, ACK: 0})
+            self.assertEqual(bytes(self.rx.core.memory[0xE001:0xE003]), bytes([code, count]))
+        self.keys(2)  # Reset while Normal is still selected
+        self.assertEqual(self.rx.outputs, {LEDS: 1, STATUS: 0, COUNT: 0, ACK: 0})
+
     def test_counter_sequence(self):
         for code, count in [(0, 0), (1, 1), (1, 1), (2, 2), (2, 2), (0, 2),
                             (1, 3), (3, 3), (1, 4)]:
