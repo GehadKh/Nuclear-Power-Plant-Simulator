@@ -8,6 +8,10 @@
 
 ## Integrated sender
 
+The [editable transmission flowchart](flowchart.drawio) shows the startup
+sequence and polling loop. CPU 1 initializes its stack, clears REQ and
+then clears DATA. CPU 2 drives ACK. CPU 1 reads ACK through IB bit 0.
+
 The [sender](../assembly/CPU1/CPU1_Transmission.asm) now calls the standalone
 [decoder](../assembly/modules/input.asm). Its reset jump, stack initialization
 and two idle outputs are covered by the [integration checks](task3.md).
