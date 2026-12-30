@@ -39,5 +39,5 @@ OB bits 0-3. No external decoder is required.
 
 ## Testing Status
 - Assembly module: Implemented
-- DEEDS verification: Pending
-- Final system integration: Pending
+- [Final DEEDS status lights and digits](../system_testing_T01-T20.md) passed T10–T13.
+- [Integrated tests](../task3.md) passed all 30 direct-call mask cases and the rapid-switching sequence.

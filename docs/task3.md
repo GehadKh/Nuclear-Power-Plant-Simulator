@@ -1,15 +1,20 @@
 # Task 3 · Data reception and system integration
 
-The [standalone link test](../tests/deeds/LinkTest.pbs) contains two DMC8 Basic
-processors, their programs, three switches, two buttons, five test LEDs and two
-decoded digits. It exercises the complete signal path while the team circuit is
-in progress. Keep Nikita's schematic in `hardware/` under a different name.
-All signals here represent manually selected classroom scenarios.
+[FinalProject.pbs](../hardware/FinalProject.pbs) runs the six team modules on
+two DMC8 Basic processors. The project uses three switches, two operator
+buttons, five LEDs and two decoded digits. All inputs represent manually
+selected classroom scenarios.
+
+The wiring comes from the working [LinkTest.pbs](../tests/deeds/LinkTest.pbs)
+and matches the [Task 1 mapping](TASK1_TECHNICAL_NOTE.md). Both processor
+programs were replaced in a separate circuit. The original fixture and
+[its results](task3-results.md) remain available on this branch and at
+`feature/cpu2-integration` (`c78857e`).
 
 ## Run the demo
 
 1. Open **Deeds-DcS** and use File → Open to select
-   `tests/deeds/LinkTest.pbs`. The programs are embedded. Widen the window or
+   `hardware/FinalProject.pbs`. The programs are embedded. Widen the window or
    zoom out until both right-hand digits are visible.
 2. Press **F9** to start animation. If the clocks stay still, enable clock
    animation with **Ctrl+K**. The saved animation rate is 2700 Hz. A very slow
@@ -28,9 +33,9 @@ is Events and the bottom digit is Status. LEDs below CPU 2 from left to right
 are white operator acknowledgment, cyan communication, red Alarm, yellow
 Warning and green Normal. The cyan light follows the protocol in software
 and can flicker quickly. The four-phase sequence can be inspected with the
-individual debugger tests below.
+[debugger trace](evidence_handoff_guide.md).
 
-![Two processors exchanging an Alarm code](../images/task3/dc-alarm.png)
+![Two processors exchanging an Alarm code](../images/final/alarm.png)
 
 ## How the receiver works
 
@@ -76,70 +81,70 @@ sequenceDiagram
     S->>S: Next snapshot may now replace DATA
 ```
 
-## Select code without mixing implementations
+## Integration by task
 
-The files under [assembly/modules/fallback](../assembly/modules/fallback/) are
-working substitutes. The [build script](../tools/build.py) explicitly lists
-one main and each required routine in `SOURCES`. Dropping a teammate's file
-into a folder does not enable it. Nothing chooses implementations at runtime.
+[tools/build.py](../tools/build.py) combines exactly the files in `SOURCES`,
+in the order below for each processor. Each program has one main routine.
+Nothing under `assembly/modules/fallback/` is selected.
 
-| Role | Current selection | Replacement requirement |
-|---|---|---|
-| CPU 1 sender | fallback/CPU1_Transmission.asm | Main, stack, port constants, READ_INPUT call |
-| Input | fallback/input.asm | READ_INPUT returns 0–3 in A |
-| CPU 2 receiver | CPU2/CPU2_Reception.asm | Keep this as the only CPU 2 main |
-| Status | fallback/status.asm | SHOW_STATUS, OB and masked LED bits |
-| Counter | fallback/counter.asm | COUNT_EVENT and RESET_COUNT |
-| Operator controls | fallback/buttons.asm | BUTTONS, IC0 and IC1 |
+| CPU | Task and contributor | Assembly source | Entry points |
+|---|---|---|---|
+| 1 | 2 · Abdullah | [CPU1_Transmission.asm](../assembly/CPU1/CPU1_Transmission.asm) | START and sender loop |
+| 1 | 1 · Nikita | [input.asm](../assembly/modules/input.asm) | READ_INPUT |
+| 2 | 3 · Lu Win | [CPU2_Reception.asm](../assembly/CPU2/CPU2_Reception.asm) | START, MAIN and RX_POLL |
+| 2 | 4 · Orpy | [status.asm](../assembly/modules/status.asm) | SHOW_STATUS |
+| 2 | 5 · Mukaddas | [counter.asm](../assembly/modules/counter.asm) | COUNT_EVENT and RESET_COUNT |
+| 2 | 6 · Gehad | [buttons.asm](../assembly/modules/buttons.asm) | BUTTONS |
 
-Put incoming source in a separate path under `assembly/`. Check the agreed
-registers, addresses and labels, then **replace** its corresponding entry in
-`SOURCES`. For a complete CPU 1 program that already contains READ_INPUT,
-select that single file for CPU 1. Never append the fallback a second time.
-Do not concatenate native .mc8 files. Each includes its own project header.
+The CPU 1 reset vector now jumps to START. It sets SP to FFFFh, clears
+REQ first, then clears DATA. With an old ACK still high, both outputs stay
+zero. The sender calls Nikita's decoder once per transfer and keeps its
+result in B until the bus is ready. Removing the temporary decoder avoids
+two definitions of READ_INPUT. The [standalone Task 2 project](../tests/deeds/Task2_Standalone.mc8)
+is preserved for comparison. CPU 2 and the four standalone modules retain
+their team implementations. Port addresses and signal polarity are unchanged.
 
-Run these commands from the repository root with Python 3. The native projects
-are already included for anyone who just wants to run the demo.
+## Repeat the automated checks
+
+From the repository root, install the pinned test dependencies in an isolated
+Python environment. The z80 package may need a C++ compiler. Building the
+projects alone requires only standard Python 3.
 
 ```sh
-python3 tools/build.py
 python3 -m venv .venv
 .venv/bin/python -m pip install -r tests/requirements.txt
-.venv/bin/python tests/test_system.py
-```
-
-The build produces `build/CPU1.asm`, `build/CPU2.asm` and matching .mc8 files.
-These are disposable local copies. Build needs only standard Python. The optional
-automated tests use pyz80 and z80, which may require a C++ compiler. They assemble
-the same logic after translating hex suffixes and EQU syntax, then connect the two
-cores through their I/O callbacks. They do not test the schematic.
-
-Open each candidate .mc8 in Deeds-McE and assemble with Ctrl+F9. If it works,
-review the changes and run the following to refresh the two tracked projects.
-
-```sh
-python3 tools/build.py --publish
+.venv/bin/python tests/verify_read_input.py
+.venv/bin/python -m unittest discover -s tests -v
 python3 tools/build.py --check
+python3 tools/build.py --circuit hardware/FinalProject.pbs
 ```
 
-Publish replaces only `hardware/CPU1.mc8` and `hardware/CPU2.mc8`. Edit the source
-files first. Direct edits to the generated files will be lost on publish.
-To revert a trial, restore the previous source selection and rebuild.
+| Check | Observed on the integrated build |
+|---|---|
+| Input reference model | 22 checks passed, including all eight switch combinations |
+| Assembled code | 14 tests passed, including 256 input bytes, 256 receiver bytes, 30 status mask cases, rapid changes, delayed ACK, held keys and reset priority |
+| Connected cores within the 14 tests | 768 complete transfers across three relative speeds, one receiver data read per request |
+| Project checks | Both tracked projects match regenerated bytes and both occur in the saved circuit |
+| Native Deeds-DcS | [20 system checks](system_testing_T01-T20.md) and [eight counter steps](individual_counter_test_results.md) passed |
 
-## Integrate with the team circuit
+The automated suite translates the hex and EQU syntax for pyz80, then runs
+the assembled programs on two Z80 cores connected through I/O callbacks.
+The DEEDS run separately checks the wiring and visible outputs.
 
-1. Work on a copy of the new schematic. Confirm Basic versus Enhanced, port
-   addresses, RAM range, active levels and digit decoding with Nikita.
-2. Stop animation. Right-click the sender → **Load Microcomputer Project** →
-   choose `hardware/CPU1.mc8`. Repeat on the receiver with `hardware/CPU2.mc8`.
-   Confirm both labels, 8 KiB ROM, 8 KiB RAM and 10 MHz. Use DEEDS 3.30.412
-   for the tested file format.
-3. Check connections, save, reopen and rerun the demo. Changing a .mc8
-   on disk does **not** refresh the copies saved inside a .pbs. Reload changed
-   processors and save any circuit intended for distribution.
-4. Run `python3 tools/build.py --circuit tests/deeds/LinkTest.pbs` or supply
-   the new schematic's path. This checks for the exact two embedded projects
-   in this version's file format. It cannot tell which chip holds which
-   program or verify wiring. Recheck visually and record fresh results.
-5. Keep one editor per binary schematic. Share the validated team copy for
-   independent testing and retain the [test log](task3-results.md) as a baseline.
+## Refresh the circuit after a source change
+
+1. Edit the team source under `assembly/`. Run `python3 tools/build.py`
+   to create local `build/CPU1.asm`, `build/CPU2.asm` and their two native
+   `.mc8` project files. The generated assembly is disposable.
+2. Run the reference and unit tests above. Assemble the candidate projects in Deeds-McE with
+   Ctrl+F9. After review, run `python3 tools/build.py --publish` to replace
+   only the two local files under `hardware/`. The two consistency checks
+   will report stale files until each is refreshed.
+3. Open **hardware/FinalProject.pbs** in Deeds-DcS with animation stopped.
+   Right-click the left processor → **Load Microcomputer Project** and
+   select `hardware/CPU1.mc8`. Load `hardware/CPU2.mc8` on the right.
+   Confirm both programs assemble and load. Save the circuit.
+4. Reopen the circuit and rerun both consistency checks. The byte check
+   cannot detect swapped processors or wiring errors. Run the
+   [demo and full checklist](evidence_handoff_guide.md) and refresh the
+   evidence before sharing a new version.
