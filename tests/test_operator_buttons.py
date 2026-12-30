@@ -1,44 +1,11 @@
 """Task 6: operator button verification."""
 
-import sys
-import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 
 import test_system as base
 
-sys.path.insert(0, str(base.ROOT))
-from tools import build
 
-
-class OperatorButtons(base.Integration):
-
-    @classmethod
-    def setUpClass(cls):
-        sources = build.SOURCES["CPU2"]
-        selected = tuple(
-            "modules/buttons.asm"
-            if name == "modules/fallback/buttons.asm"
-            else name
-            for name in sources
-        )
-
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            path = root / "build"
-            path.mkdir()
-
-            with patch.dict(build.SOURCES, {"CPU2": selected}):
-                for cpu in ("CPU1", "CPU2"):
-                    (path / f"{cpu}.asm").write_text(
-                        build.combined(cpu), encoding="ascii"
-                    )
-
-            with patch.object(base, "ROOT", root):
-                cls.sender = base.assemble("CPU1")
-                cls.receiver = base.assemble("CPU2")
-
+class OperatorButtons(base.SystemFixture):
     def test_ack_before_first_sample(self):
         self.keys(1)
         self.assertEqual(self.rx.outputs[base.LEDS], 0)

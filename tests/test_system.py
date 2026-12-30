@@ -1,5 +1,6 @@
 """Run assembled code on two Z80 cores. No simulated plant behavior lives here."""
 
+import csv
 from pathlib import Path
 import re
 import subprocess
@@ -14,9 +15,10 @@ DATA, REQ = 0x10, 0x11
 LEDS, STATUS, COUNT, ACK = 0x10, 0x11, 0x12, 0x13
 
 
-def assemble(cpu):
+def assemble(cpu, source=None):
     # Only adapt syntax: DMC8 hex suffixes and the missing colon before EQU.
-    source = (ROOT / "build" / f"{cpu}.asm").read_text("ascii")
+    if source is None:
+        source = (ROOT / "build" / f"{cpu}.asm").read_text("ascii")
     source = re.sub(r"\b([0-9][0-9A-F]*)h\b", r"0x\1", source, flags=re.I)
     source = re.sub(r"^(\w+)(\s+EQU\s+)", r"\1:\2", source, flags=re.M | re.I)
     with tempfile.TemporaryDirectory() as tmp:
@@ -52,7 +54,7 @@ class Board:
         self.core.run()
 
 
-class Integration(unittest.TestCase):
+class SystemFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         subprocess.run([sys.executable, str(ROOT / "tools/build.py")], check=True)
@@ -68,6 +70,7 @@ class Integration(unittest.TestCase):
         self.rx.inputs[:2] = [code, 1]
         self.rx.run()
         self.assertEqual(self.rx.outputs[ACK], 1)
+        self.assertEqual(self.rx.core.memory[0xE000], min(code, 3))
         self.assertEqual(self.rx.outputs[LEDS] & 8, 8)
         self.rx.inputs[1] = 0
         self.rx.run()
@@ -78,12 +81,51 @@ class Integration(unittest.TestCase):
         self.rx.inputs[2] = value
         self.rx.run()
 
+
+class Integration(SystemFixture):
     def test_startup(self):
         self.assertEqual(self.rx.outputs, {LEDS: 0, STATUS: 0, COUNT: 0, ACK: 0})
         self.assertNotIn(0, self.rx.reads)
+        self.assertEqual(bytes(self.rx.core.memory[0xE000:0xE006]), bytes([255, 255, 0, 0, 0, 0]))
+        self.tx.inputs[0] = 4  # Alarm must not reach DATA before idle ACK
         self.tx.inputs[1] = 1  # Old ACK still high
         self.tx.run()
         self.assertEqual(self.tx.outputs, {DATA: 0, REQ: 0})
+
+    def test_switch_vectors(self):
+        with (ROOT / "tests/read_input_vectors.csv").open() as f:
+            vectors = list(csv.DictReader(f))
+        self.assertEqual(len(vectors), 8)
+        for row in vectors:
+            for upper in range(0, 256, 8):
+                tx = Board(self.sender)
+                tx.inputs[0] = upper | int(row["IA_bits_2_1_0"], 2)
+                tx.run()
+                self.assertEqual(tx.outputs, {DATA: int(row["Expected_code"]), REQ: 1})
+                self.assertEqual(tx.reads.count(0), 1)
+                self.assertEqual(tx.core.sp, 0xFFFF)
+
+    def test_status_preserves_unrelated_bits(self):
+        # Exercise Orpy's routine directly, independent of the receiver's
+        # intentional clearing of operator acknowledgment on a status change.
+        module = (ROOT / "assembly/modules/status.asm").read_text("ascii")
+        code = assemble("status", """LED_STATE EQU 0E003h
+STATUS_OUT EQU 11h
+        ORG 0000h
+        LD SP,0FFFFh
+        CALL SHOW_STATUS
+        HALT
+""" + module)
+        for previous in (0x07, 0x0F, 0x17, 0x1F, 0xFF):
+            for value in (0, 1, 2, 3, 4, 255):
+                board = Board(code)
+                board.core.a = value
+                board.core.memory[0xE003] = previous
+                board.run()
+                self.assertTrue(board.core.halted)
+                self.assertEqual(board.outputs, {STATUS: min(value, 3)})
+                led = (1, 2, 4, 0)[min(value, 3)]
+                self.assertEqual(board.core.memory[0xE003], previous & 0xF8 | led)
 
     def test_display_and_out_of_range(self):
         for byte in range(256):
