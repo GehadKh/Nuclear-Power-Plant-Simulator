@@ -61,7 +61,7 @@ Return: scenario code in register A.
 Modified registers: AF only (A and flags).  
 Preserved: BC, DE, HL, IX, IY, and stack balance.  
 Port writes: none.  
-Port symbol: `SWITCH_IN EQU 00h` is declared once by the CPU 1 main source.  
+The standalone routine reads IA directly with `IN A, (00H)`.
 
 `AND 07h` makes the routine insensitive to unused IA bits 7-3. The comparison sequence identifies exactly `000`/`001`, `010`, and `100`; every other 3-bit pattern returns invalid code `03h`.
 
