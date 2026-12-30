@@ -81,5 +81,3 @@ READ_INPUT:
             IN      A, (PORT_IA)
             AND     CODE_MASK
             RET
-
-
