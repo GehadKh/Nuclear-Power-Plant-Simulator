@@ -123,91 +123,163 @@ START:
         CALL RESET_COUNT
         JP MAIN
 
-; --- modules/fallback/status.asm ---
-; SHOW_STATUS: A = code 0..3. Changes AF. Preserve OA bits 3..7.
+; --- modules/status.asm ---
+; Task 4 - CPU 2 status indicators and digital display.
+; Educational monitoring simulator only.
+;
+; Input:     A = received scenario byte.
+; Clobbers:  AF. All other registers are preserved.
+; Requires:  LED_STATE and STATUS_OUT from CPU2_Reception.asm.
+; Wiring:    OB carries a numeric nibble to a HEX display or decoder.
+; Ownership: MAIN commits LED_STATE to OA after servicing BUTTONS.
+;            This routine never writes directly to OA.
+
 SHOW_STATUS:
-        OUT (STATUS_OUT),A
-        LD A,(LED_STATE)
-        AND 0F8h
-        LD (LED_STATE),A
-        LD A,(CURRENT)
-        OR A
-        JP Z,STATUS_GREEN
-        CP 01h
-        JP Z,STATUS_YELLOW
-        CP 02h
-        RET NZ             ; Invalid selection leaves all status LEDs off
-        LD A,(LED_STATE)
-        OR 04h
-        JP STATUS_SAVE
-STATUS_GREEN:
-        LD A,(LED_STATE)
-        OR 01h
-        JP STATUS_SAVE
-STATUS_YELLOW:
-        LD A,(LED_STATE)
-        OR 02h
-STATUS_SAVE:
-        LD (LED_STATE),A
+    CP 03h
+    JP C,T4_WRITE_DIGIT
+    LD A,03h                  ; Code 3 and all larger bytes show 3
+
+T4_WRITE_DIGIT:
+    OUT (STATUS_OUT),A
+    OR A
+    JP Z,T4_GREEN
+    CP 01h
+    JP Z,T4_YELLOW
+    CP 02h
+    JP Z,T4_RED
+
+T4_INVALID:
+    LD A,(LED_STATE)
+    AND 0F8h                  ; Clear OA0-OA2; preserve OA3-OA7
+    JP T4_SAVE
+
+T4_GREEN:
+    LD A,(LED_STATE)
+    AND 0F8h
+    OR 01h
+    JP T4_SAVE
+
+T4_YELLOW:
+    LD A,(LED_STATE)
+    AND 0F8h
+    OR 02h
+    JP T4_SAVE
+
+T4_RED:
+    LD A,(LED_STATE)
+    AND 0F8h
+    OR 04h
+
+T4_SAVE:
+    LD (LED_STATE),A
+    RET
+
+; --- modules/counter.asm ---
+; Task 5 - Processor 2 Event Counter
+; Shared symbols are defined in CPU2_Reception.asm.
+; Scenario codes: 0=Normal, 1=Warning, 2=Alarm, 3+=Invalid.
+
+; Input: A = received scenario code.
+; Warning and Alarm count only when the code changes.
+COUNT_EVENT:
+        LD  B,A
+
+        ; Invalid code: store it, but do not count.
+        CP  03h
+        JP  NC,COUNT_INVALID
+
+        ; Same code: no new event.
+        LD  A,(PREVIOUS)
+        CP  B
+        JP  Z,COUNT_DONE
+
+        LD  A,B
+        LD  (PREVIOUS),A
+
+        ; Normal changes status but is not an event.
+        CP  01h
+        JP  Z,COUNT_INCREMENT
+        CP  02h
+        JP  Z,COUNT_INCREMENT
+        JP  COUNT_DONE
+
+COUNT_INVALID:
+        ; Invalid breaks the previous-status sequence.
+        LD  A,B
+        LD  (PREVIOUS),A
         RET
 
-; --- modules/fallback/counter.asm ---
-; COUNT_EVENT: A = code 0..3. Changes AF and B.
-COUNT_EVENT:
-        LD B,A
-        LD A,(PREVIOUS)
-        CP B
-        RET Z              ; A repeated transmission is not a new event
-        LD A,B
-        LD (PREVIOUS),A    ; Remember Normal and Invalid transitions too
-        CP 01h
-        JP Z,COUNT_ADD
-        CP 02h
-        RET NZ
-COUNT_ADD:
-        LD A,(EVENTS)
-        CP 09h
-        RET NC             ; Saturate instead of wrapping
-        INC A
-        JP COUNT_WRITE
+COUNT_INCREMENT:
+        LD  A,(EVENTS)
+        CP  09h
+        JP  C,COUNT_INCREMENT_STEP
+        LD  A,09h
+        LD  (EVENTS),A
+        JP  COUNT_WRITE
 
-; RESET_COUNT: changes AF. Retain PREVIOUS to avoid recounting on reset.
-RESET_COUNT:
-        XOR A
+COUNT_INCREMENT_STEP:
+        INC A
+        LD  (EVENTS),A
+
 COUNT_WRITE:
-        LD (EVENTS),A
+        LD  A,(EVENTS)
         OUT (COUNT_OUT),A
         RET
 
-; --- modules/fallback/buttons.asm ---
-; BUTTONS: changes AF and BC. IC0 = acknowledge, IC1 = operator reset.
+COUNT_DONE:
+        RET
+
+; Reset count and display. PREVIOUS stays unchanged.
+RESET_COUNT:
+        XOR A
+        LD  (EVENTS),A
+        OUT (COUNT_OUT),A
+        RET
+
+; CPU2_Reception.asm initializes EVENTS and PREVIOUS during startup.
+; Do not add another initialization call for this module.
+
+; --- modules/buttons.asm ---
+; Task 6 - Operator Buttons
+; Educational DMC8 simulator
+; Interface follows docs/interfaces.md.
+; Edge detection uses XOR and AND.
+; Registers modified: AF, BC.
+
 BUTTONS:
         IN A,(KEYS_IN)
         AND 03h
         LD B,A
+
         LD A,(LAST_KEYS)
-        CPL
-        AND B              ; Rising edges = new AND (NOT old)
+        XOR B
+        AND B
         LD C,A
+
         LD A,B
         LD (LAST_KEYS),A
+
         LD A,C
         AND 02h
-        JP NZ,KEY_RESET    ; Reset takes priority over simultaneous edges
+        JP NZ,BTN_RESET
+
         LD A,C
         AND 01h
         RET Z
+
         LD A,(CURRENT)
         CP 01h
-        JP Z,KEY_ACK
+        JP Z,BTN_ACK
         CP 02h
-        RET NZ             ; No acknowledgment for Normal, Invalid or startup
-KEY_ACK:
+        RET NZ
+
+BTN_ACK:
         LD A,(LED_STATE)
         OR 10h
         LD (LED_STATE),A
         RET
-KEY_RESET:
+
+BTN_RESET:
         CALL RESET_COUNT
         LD A,(LED_STATE)
         AND 0EFh
