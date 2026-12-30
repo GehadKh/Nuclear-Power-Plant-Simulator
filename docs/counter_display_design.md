@@ -28,15 +28,12 @@ CPU 2 writes the counter value to `COUNT_OUT`, which is mapped to port `OC` at a
                          +---------------------------+
 ```
 
-## Connection checklist
+## Verified connection
 
-- [ ] Confirm the display is the agreed direct 4-bit HEX display.
-- [ ] Connect `OC0` to display input `D0` and `OC3` to `D3`.
-- [ ] Do not add an external decoder.
-- [ ] Leave `OC4..OC7` unconnected unless the selected DEEDS symbol requires otherwise.
-- [ ] Confirm `COUNT_OUT` is defined as port `12H` in the CPU2 project.
-- [ ] Check that values `0`, `1`, `2`, `3`, and `9` appear correctly.
-- [ ] Record the exact DEEDS display component name in the final schematic notes.
+In the [final schematic](../images/final/event9.png), the upper digit is
+labeled **Events**. It takes OC0–OC3 directly, with OC0 as the least
+significant bit. The [counter run](individual_counter_test_results.md)
+shows 0, 1, 2 and 3, followed by a separate saturation test at 9.
 
 ## Notes
 

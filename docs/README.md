@@ -1,17 +1,17 @@
 # Task 5 — Event Counter and System Testing
 
-Six files for the reviewed Event Counter integration.
+The [final circuit](../hardware/FinalProject.pbs) uses the CPU 2 counter below.
 
 ## Files
 
-- [`event_counter.asm`](event_counter.asm) — counter code for CPU 2.
+- [`counter.asm`](../assembly/modules/counter.asm) — counter code for CPU 2.
 - [`counter_display_design.md`](counter_display_design.md) — display wiring and pin checklist.
 - [`individual_counter_test_results.md`](individual_counter_test_results.md) — eight required counter tests.
 - [`system_testing_T01-T20.md`](system_testing_T01-T20.md) — system test table T01–T20.
 - [`evidence_handoff_guide.md`](evidence_handoff_guide.md) — screenshots and team handoff notes.
 - `README.md` — short file guide.
 
-For GitHub, upload the six files separately. The ZIP is only for sending or submitting the complete package.
+See the [integration guide](task3.md) for the complete build and test procedure.
 
 ## Repository alignment
 
@@ -29,7 +29,7 @@ The source has only the public routines `COUNT_EVENT` and `RESET_COUNT`. It does
 
 ## Test status
 
-The counter sequence was checked logically. DEEDS was not available in this workspace, so all hardware/system rows remain `Pending (Not Yet Executed)`.
+All eight counter steps and all 20 system checks passed in Deeds-DcS. Independent review is still open.
 
 ## Reference links
 
