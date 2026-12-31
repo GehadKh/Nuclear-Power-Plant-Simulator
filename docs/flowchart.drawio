@@ -6,13 +6,13 @@
     <mxCell id="start" value="Start" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
       <mxGeometry x="330" y="40" width="140" height="50" as="geometry" />
     </mxCell>
-    <mxCell id="init" value="INIT:&lt;br&gt;Set REQ (OB / 11H) = 0, ACK (IB / 01H) = 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+    <mxCell id="init" value="START&lt;br&gt;Set SP = FFFFh&lt;br&gt;Clear REQ (OB), then DATA (OA)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
       <mxGeometry x="240" y="130" width="320" height="60" as="geometry" />
     </mxCell>
-    <mxCell id="main" value="MAIN_LOOP:&lt;br&gt;READ_INPUT from PORT_IA (00H),&lt;br&gt;mask/save in B" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+    <mxCell id="main" value="MAIN_LOOP:&lt;br&gt;Call READ_INPUT on IA (00H),&lt;br&gt;mask/save in B" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
       <mxGeometry x="230" y="230" width="340" height="70" as="geometry" />
     </mxCell>
-    <mxCell id="wait_low_init" value="WAIT_ACK_LOW_INIT:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+    <mxCell id="wait_low_init" value="WAIT_ACK_LOW:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
       <mxGeometry x="260" y="350" width="280" height="100" as="geometry" />
     </mxCell>
     <mxCell id="send" value="SEND_DATA:&lt;br&gt;OUT (PORT_OA / 10H) = B" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
@@ -27,7 +27,7 @@
     <mxCell id="clear_req" value="CLEAR_REQ:&lt;br&gt;OUT (PORT_OB / 11H) = 00H" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=0;size=0.1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
       <mxGeometry x="240" y="870" width="320" height="60" as="geometry" />
     </mxCell>
-    <mxCell id="wait_low_end" value="WAIT_ACK_LOW_END:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+    <mxCell id="wait_low_end" value="WAIT_ACK_LOW_2:&lt;br&gt;Is ACK (IB bit 0) == 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
       <mxGeometry x="260" y="980" width="280" height="100" as="geometry" />
     </mxCell>
 

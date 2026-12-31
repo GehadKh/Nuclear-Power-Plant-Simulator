@@ -11,14 +11,14 @@ BUILD = ROOT / "build"
 # until its path replaces one of these entries. Main comes first on each CPU.
 SOURCES = {
     "CPU1": (
-        "modules/fallback/CPU1_Transmission.asm",
-        "modules/fallback/input.asm",
+        "CPU1/CPU1_Transmission.asm",
+        "modules/input.asm",
     ),
     "CPU2": (
         "CPU2/CPU2_Reception.asm",
-        "modules/fallback/status.asm",
-        "modules/fallback/counter.asm",
-        "modules/fallback/buttons.asm",
+        "modules/status.asm",
+        "modules/counter.asm",
+        "modules/buttons.asm",
     ),
 }
 

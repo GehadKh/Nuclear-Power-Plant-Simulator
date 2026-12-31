@@ -61,7 +61,7 @@ Return: scenario code in register A.
 Modified registers: AF only (A and flags).  
 Preserved: BC, DE, HL, IX, IY, and stack balance.  
 Port writes: none.  
-Port symbol: `SWITCH_IN EQU 00h` is declared once by the CPU 1 main source.  
+The standalone routine reads IA directly with `IN A, (00H)`.
 
 `AND 07h` makes the routine insensitive to unused IA bits 7-3. The comparison sequence identifies exactly `000`/`001`, `010`, and `100`; every other 3-bit pattern returns invalid code `03h`.
 
@@ -92,6 +92,9 @@ python tests/verify_read_input.py
 
 The script checks all eight 3-bit input combinations, confirms that upper IA bits do not affect the result, and checks a live scenario-change sequence.
 
-### Existing repository DEEDS / assembled-program evidence
+### Final integration
 
-The `docs/task3-results.md` records a DEEDS-DcS 3.30.412 run of `tests/deeds/LinkTest.pbs` using the selected fallback modules and CPU 2 receiver. Its recorded functional cases include the all-off default, Normal, Warning, Alarm, and an invalid request. It also records seven automated tests passing on assembled programs and a paired-processor test covering all eight switch patterns across three relative execution budgets.
+The assembled sender passed all 256 IA input bytes against the eight
+expected switch vectors. The [system test log](system_testing_T01-T20.md)
+shows the final DEEDS circuit and the [integration guide](task3.md)
+lists the commands to repeat the checks.

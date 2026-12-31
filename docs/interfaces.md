@@ -1,16 +1,14 @@
 # Wiring and assembly agreement
 
-The simulator represents four fictional conditions selected by switches. This is the
-proposed handoff for Nikita, Abdullah, Orpy, Muqaddas and Gehad. The port addresses
-and code values follow the team brief. Confirm the button behavior, display type and
-processor settings when the circuit is available.
+The [integrated circuit](../hardware/FinalProject.pbs) represents four
+fictional conditions selected by switches. These are its tested settings.
 
-## Circuit checklist for Nikita
+## Circuit configuration
 
 Use two **DMC8 Basic** components with DMC8 cores. Both projects use 10 MHz,
 8 KiB ROM (0000h–1FFFh) and 8 KiB RAM (E000h–FFFFh). Each CPU initializes SP to
-FFFFh before calling routines. Use the internal clocks. The link
-test holds the active-low Reset and Int pins high on each processor and starts
+FFFFh before calling routines. Use the internal clocks. The circuit
+holds the active-low Reset and Int pins high on each processor and starts
 both together. If using a hardware reset generator, reset both processors
 together. Keep the operator Reset button separate from hardware reset.
 
@@ -22,7 +20,7 @@ together. Keep the operator Reset button separate from hardware reset.
 | ACK | CPU 2 OD (13h) bit 0 | CPU 1 IB (01h) bit 0 |
 | Acknowledge, Reset | Two active-high momentary buttons | CPU 2 IC (02h) bits 0, 1 respectively |
 | Status LEDs | CPU 2 OA (10h) bits 0, 1, 2 | Green, yellow, red |
-| Communication LED | CPU 2 OA bit 3 | On while protocol ACK is high, with a short software update delay |
+| Communication LED | CPU 2 OA bit 3 | Software activity pulse, updated after ACK changes |
 | Operator acknowledgment LED | CPU 2 OA bit 4 | Acknowledged Warning or Alarm |
 | Status digit | CPU 2 OB (11h) bits 3–0 | Numeric display accepting a 4-bit value, 0–3 |
 | Event digit | CPU 2 OC (12h) bits 3–0 | Numeric display accepting a 4-bit value, 0–9 |
@@ -82,7 +80,7 @@ with AND/OR masks. No routine should wait for a button or a wire to change.
 
 Reserve E006h–E0FFh for agreed extensions. CPU 1 has separate memory.
 
-## Proposed operator rules pending Task 6 confirmation
+## Operator controls
 
 - Acknowledge on a rising edge latches bit 4 for Warning or Alarm. Any change
   of code clears it. Holding the button does not acknowledge a later event.

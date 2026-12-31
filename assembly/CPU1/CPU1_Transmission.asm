@@ -5,7 +5,7 @@
 ; Protocol:     4-phase handshaking with polling (active HIGH REQ/ACK)
 ;
 ; Port Map:
-;   IA (00H) -> Scenario input switches (fallback / hardware reference)
+;   IA (00H) -> Scenario input switches (modules/input.asm)
 ;   IB (01H) -> Receive ACK (bit 0)
 ;   OA (10H) -> Send scenario data (0..3)
 ;   OB (11H) -> Send REQ (bit 0)
@@ -15,7 +15,6 @@
 ;   B -> Saved scenario code (kept stable during handshake)
 ; ============================================================================
 
-PORT_IA     EQU     00H
 PORT_IB     EQU     01H
 PORT_OA     EQU     10H
 PORT_OB     EQU     11H
@@ -25,17 +24,19 @@ ACK_MASK    EQU     01H         ; IB bit 0
 CODE_MASK   EQU     03H         ; Valid codes: 0, 1, 2, 3
 
             ORG     0000H
+            JP      START           ; Reset vector
 
 START:
             ; Initialize stack pointer for subroutines
             LD      SP, 0FFFFH
 
-            ; 1. Initialize REQ to 0
+            ; 1. Clear REQ before initializing DATA, even if ACK is high
             LD      A, 00H
             OUT     (PORT_OB), A
+            OUT     (PORT_OA), A
 
 MAIN_LOOP:
-            ; 2. Read scenario code (replace with Nikita's READ_INPUT routine)
+            ; 2. Read one decoded sample from modules/input.asm
             CALL    READ_INPUT
             AND     CODE_MASK
             LD      B, A            ; Keep code stable in B
@@ -72,12 +73,3 @@ WAIT_ACK_LOW_2:
 
             ; 9. Repeat
             JP      MAIN_LOOP
-
-; ----------------------------------------------------------------------------
-; Temporary fallback routine (interface agreed with Nikita):
-; Returns scenario code (0, 1, 2, or 3) in register A.
-; ----------------------------------------------------------------------------
-READ_INPUT:
-            IN      A, (PORT_IA)
-            AND     CODE_MASK
-            RET

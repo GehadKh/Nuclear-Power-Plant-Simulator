@@ -31,65 +31,134 @@ INT 002 SRC 002 PRT 000 TMD 001 TIN 019 EIN 003
 INT 001 SRC 002 PRT 000 TMD 001 TIN 019 EIN 003 
 INT 000 SRC 002 PRT 000 TMD 001 TIN 019 EIN 003 
 ******* Project File END ********
-; --- modules/fallback/CPU1_Transmission.asm ---
-; CPU 1 fallback. All three control/data ports are private to the sender.
-SWITCH_IN   EQU 00h
-ACK_IN      EQU 01h
-DATA_OUT    EQU 10h
-REQ_OUT     EQU 11h
+; --- CPU1/CPU1_Transmission.asm ---
+; ============================================================================
+; File:         CPU1_Transmission.asm
+; Project:      Nuclear Power Plant Monitoring Simulator (Task 2 - CPU 1)
+; Architecture: DMC8 (Deeds-McE / Z80 instruction set)
+; Protocol:     4-phase handshaking with polling (active HIGH REQ/ACK)
+;
+; Port Map:
+;   IA (00H) -> Scenario input switches (modules/input.asm)
+;   IB (01H) -> Receive ACK (bit 0)
+;   OA (10H) -> Send scenario data (0..3)
+;   OB (11H) -> Send REQ (bit 0)
+;
+; Registers used:
+;   A -> Scenario code / temporary I/O value
+;   B -> Saved scenario code (kept stable during handshake)
+; ============================================================================
 
-        ORG 0000h
-        JP START           ; DMC8 reset vector
+PORT_IB     EQU     01H
+PORT_OA     EQU     10H
+PORT_OB     EQU     11H
 
-; B holds one snapshot while A polls ACK. No data writes during a request.
-TX_NEXT:
-        CALL READ_INPUT
-        LD B,A
-TX_IDLE:
-        IN A,(ACK_IN)
-        AND 01h
-        JP NZ,TX_IDLE
-        LD A,B
-        OUT (DATA_OUT),A
-        LD A,01h
-        OUT (REQ_OUT),A
-TX_ACK:
-        IN A,(ACK_IN)
-        AND 01h
-        JP Z,TX_ACK
-        XOR A
-        OUT (REQ_OUT),A
-TX_RELEASE:
-        IN A,(ACK_IN)
-        AND 01h
-        JP NZ,TX_RELEASE
-        JP TX_NEXT
+REQ_MASK    EQU     01H         ; OB bit 0
+ACK_MASK    EQU     01H         ; IB bit 0
+CODE_MASK   EQU     03H         ; Valid codes: 0, 1, 2, 3
+
+            ORG     0000H
+            JP      START           ; Reset vector
 
 START:
-        LD SP,0FFFFh
-        XOR A
-        OUT (REQ_OUT),A
-        OUT (DATA_OUT),A
-        JP TX_NEXT
+            ; Initialize stack pointer for subroutines
+            LD      SP, 0FFFFH
 
-; --- modules/fallback/input.asm ---
-; READ_INPUT: IA bits 2..0 = Alarm, Warning, Normal. Changes AF only.
+            ; 1. Clear REQ before initializing DATA, even if ACK is high
+            LD      A, 00H
+            OUT     (PORT_OB), A
+            OUT     (PORT_OA), A
+
+MAIN_LOOP:
+            ; 2. Read one decoded sample from modules/input.asm
+            CALL    READ_INPUT
+            AND     CODE_MASK
+            LD      B, A            ; Keep code stable in B
+
+            ; 3. Wait until ACK == 0
+WAIT_ACK_LOW:
+            IN      A, (PORT_IB)
+            AND     ACK_MASK
+            JP      NZ, WAIT_ACK_LOW
+
+            ; 4. Write scenario code to OA (keep stable during handshake)
+            LD      A, B
+            OUT     (PORT_OA), A
+
+            ; 5. Set REQ = 1
+            LD      A, REQ_MASK
+            OUT     (PORT_OB), A
+
+            ; 6. Poll ACK until ACK == 1
+WAIT_ACK_HIGH:
+            IN      A, (PORT_IB)
+            AND     ACK_MASK
+            JP      Z, WAIT_ACK_HIGH
+
+            ; 7. Clear REQ = 0
+            LD      A, 00H
+            OUT     (PORT_OB), A
+
+            ; 8. Wait until ACK returns to 0
+WAIT_ACK_LOW_2:
+            IN      A, (PORT_IB)
+            AND     ACK_MASK
+            JP      NZ, WAIT_ACK_LOW_2
+
+            ; 9. Repeat
+            JP      MAIN_LOOP
+
+; --- modules/input.asm ---
+
+; ============================================================================
+; File: input.asm
+; Project: Nuclear Power Plant Monitoring Simulator
+; Task: Task 1 - Input Processing
+;
+; Reads three scenario switches from CPU 1 port IA.
+;
+; Input:
+;   IA bit 0 = Normal
+;   IA bit 1 = Warning
+;   IA bit 2 = Alarm
+;
+; Output:
+;   A = 00H : Normal or all switches OFF
+;   A = 01H : Warning only
+;   A = 02H : Alarm only
+;   A = 03H : Invalid selection
+;
+; Modified registers: A and flags
+; Preserved registers: B, C, D, E, H, L
+; ============================================================================
+
 READ_INPUT:
-        IN A,(SWITCH_IN)
-        AND 07h
-        CP 02h
-        JP C,INPUT_NORMAL  ; 000 and 001
-        JP Z,INPUT_WARN    ; 010
-        CP 04h
-        JP Z,INPUT_ALARM   ; 100
-        LD A,03h           ; More than one switch selected
-        RET
+            IN      A, (00H)
+            AND     07H
+
+            CP      00H
+            JP      Z, INPUT_NORMAL
+
+            CP      01H
+            JP      Z, INPUT_NORMAL
+
+            CP      02H
+            JP      Z, INPUT_WARNING
+
+            CP      04H
+            JP      Z, INPUT_ALARM
+
+            LD      A, 03H
+            RET
+
 INPUT_NORMAL:
-        XOR A
-        RET
-INPUT_WARN:
-        LD A,01h
-        RET
+            LD      A, 00H
+            RET
+
+INPUT_WARNING:
+            LD      A, 01H
+            RET
+
 INPUT_ALARM:
-        LD A,02h
-        RET
+            LD      A, 02H
+            RET

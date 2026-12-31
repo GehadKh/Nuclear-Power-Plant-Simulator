@@ -19,19 +19,17 @@ for the educational two-processor DMC8 simulator.
 The implementation follows the agreed interface and the
 existing CPU2 architecture supplied by Lu Win.
 
-## Files
+## Implementation and evidence
 
-- assembly/modules/buttons.asm
-- tests/deeds/Button_Input_Test.mc8
-- tests/deeds/Task6_CPU2.mc8
-- tests/test_operator_buttons.py
-- images/task6/
+- [Button routine](../assembly/modules/buttons.asm)
+- [Integrated CPU 2 project](../hardware/CPU2.mc8)
+- [Operator button tests](../tests/test_operator_buttons.py)
+- [Individual debugger screenshots](../images/task6/)
 
-## Manual DEEDS Test Results
+## Individual DEEDS test results
 
-Test date: 2026-12-30
-Environment: Deeds-McE, DMC8 Debugger
-Project: Task6_CPU2.mc8
+These checks were recorded on 2026-12-30 in the Deeds-McE debugger
+using the original Task 6 test project at commit `94d377b`.
 All port values below are hexadecimal.
 
 | ID | Test | Observed result | Status |
@@ -50,22 +48,13 @@ All port values below are hexadecimal.
 
 Manual test summary: 11/11 passed.
 
-## Automated Verification
+## Final integration
 
-The automated test suite includes seven existing regression
-tests and four additional operator-button tests.
+The final [CPU 2 project](../hardware/CPU2.mc8) uses the team receiver,
+status, counter and button modules together.
 
-Execution is pending because z80 version 1.2.0 could not be
-built on the local Windows environment without Microsoft
-Visual C++ Build Tools.
-
-No automated test results are claimed.
-
-## Integration Status
-
-The new button module assembled and passed all 11 manual
-tests using the existing CPU2 receiver and fallback status
-and counter modules.
-
-Final integration with all team members' completed modules
-and full-system verification remain pending.
+All four operator-button tests ran on Linux as part of the
+[14-test suite](task3.md). They covered acknowledgment before the first
+sample, Alarm reset, simultaneous presses and unused IC bits. The suite
+also exercised held buttons during stalled requests. See
+[T17 and T18](system_testing_T01-T20.md) for the wired simulator results.
