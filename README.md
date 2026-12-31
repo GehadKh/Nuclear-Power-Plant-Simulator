@@ -67,7 +67,7 @@ All scenarios are fictional and manually selected. The project is not intended f
 | Abdullah | Data transmission and CPU 1 programming                                               |
 | Lu Win   | Data reception and system integration                                                 |
 | Orpy     | Status indicators, digital display, and presentation                                  |
-| Mukaddas | Event counter and system testing                                                      |
+| Muqaddas | Event counter and system testing                                                      |
 | Gehad    | Button handling, technical documentation, repository management, and final submission |
 
 ## 7. Collaboration Guidelines
@@ -95,7 +95,6 @@ covers the remaining independent review.
 - [x] Button handling
 - [x] System integration
 - [x] Automated tests and Deeds-DcS simulation
-- [ ] Independent team review
-- [ ] Project report
-- [ ] Presentation
-- [ ] Final submission
+- [x] Independent team review
+- [x] Project report
+- [x] Final submission
